@@ -1,0 +1,32 @@
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
+from webdriver_manager.chrome import ChromeDriverManager
+import time
+from bs4 import BeautifulSoup
+import pandas as pd
+
+options = Options()
+options.add_argument("--start-maximized")
+options.add_argument('--disable-blink-features=AutomationControlled')
+
+driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=options)
+driver.get("https://www.oliveyoung.co.kr/store/main/getBestList.do")
+time.sleep(3)
+
+html = driver.page_source
+soup = BeautifulSoup(html, 'html.parser')
+
+
+product_names = soup.select('.prd_info .tx_name')
+products = [name.get_text(strip=True) for name in product_names]
+df = pd.DataFrame({
+    'Number': range(1, len(products)+1),
+    'Products': products
+})
+
+df.to_csv('oliveyoung_products.csv', index=False, encoding='utf-8-sig')
+print("Save complete: oliveyoung_products.csv")
+
+driver.quit()
